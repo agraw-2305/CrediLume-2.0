@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CrediLume • Smart Loan Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root { color-scheme: light; }
+    html.dark { color-scheme: dark; }
+
+    /* Dark-mode overrides for common Tailwind utility classes used in this page.
+       This keeps the existing markup intact while improving contrast/readability. */
+    html.dark body { background-color: rgb(2 6 23) !important; color: rgb(226 232 240) !important; }
+    html.dark .bg-white { background-color: rgb(15 23 42) !important; }
+    html.dark .bg-white\/80 { background-color: rgba(15, 23, 42, 0.82) !important; }
+    html.dark .bg-slate-50 { background-color: rgb(2 6 23) !important; }
+    html.dark .bg-slate-100 { background-color: rgb(30 41 59) !important; }
+    html.dark .bg-slate-200 { background-color: rgb(51 65 85) !important; }
+    html.dark .text-slate-900 { color: rgb(226 232 240) !important; }
+    html.dark .text-slate-800 { color: rgb(226 232 240) !important; }
+    html.dark .text-slate-700 { color: rgb(203 213 225) !important; }
+    html.dark .text-slate-600 { color: rgb(148 163 184) !important; }
+    html.dark .text-slate-500 { color: rgb(148 163 184) !important; }
+    html.dark .text-slate-400 { color: rgb(148 163 184) !important; }
+    html.dark .border-slate-200 { border-color: rgb(51 65 85) !important; }
+    html.dark .border-slate-200\/80 { border-color: rgba(51, 65, 85, 0.85) !important; }
+    html.dark .border-slate-100 { border-color: rgb(51 65 85) !important; }
+    html.dark .ring-slate-200 { --tw-ring-color: rgb(51 65 85) !important; }
+    html.dark .ring-indigo-200 { --tw-ring-color: rgba(129, 140, 248, 0.45) !important; }
+    html.dark .ring-emerald-200 { --tw-ring-color: rgba(52, 211, 153, 0.35) !important; }
+    html.dark .ring-lime-200 { --tw-ring-color: rgba(163, 230, 53, 0.35) !important; }
+    html.dark .ring-amber-200 { --tw-ring-color: rgba(251, 191, 36, 0.35) !important; }
+
+    /* Target card visibility fix in dark mode */
+    html.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.18) !important; }
+    html.dark .text-indigo-500 { color: rgb(199 210 254) !important; }
+    html.dark .ring-indigo-100 { --tw-ring-color: rgba(165, 180, 252, 0.45) !important; }
+
+    /* Advanced Insights in dark mode */
+    html.dark #advancedIntelligence {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92)) !important;
+      border-color: rgb(71 85 105) !important;
+    }
+    html.dark #advancedIntelligence > summary {
+      color: rgb(241 245 249) !important;
+      background-color: rgba(15, 23, 42, 0.55) !important;
+    }
+    html.dark #advancedIntelligence > summary:hover {
+      background-color: rgba(30, 41, 59, 0.72) !important;
+    }
+    html.dark #advancedIntelligence .advanced-insights-label {
+      color: rgb(241 245 249) !important;
+    }
+    html.dark #advancedIntelligence .bg-gradient-to-br.from-emerald-50.to-emerald-100\/50,
+    html.dark #advancedIntelligence .bg-gradient-to-br.from-emerald-50.to-emerald-100 {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(16, 185, 129, 0.20)) !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+    html.dark #advancedIntelligence .bg-gradient-to-br.from-amber-50.to-amber-100\/50,
+    html.dark #advancedIntelligence .bg-gradient-to-br.from-amber-50.to-amber-100 {
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.55), rgba(245, 158, 11, 0.20)) !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+    }
+    html.dark #advancedIntelligence .bg-gradient-to-br.from-slate-50.to-slate-100\/50 {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.95)) !important;
+      border-color: rgba(100, 116, 139, 0.45) !important;
+    }
+    html.dark #advancedIntelligence .text-emerald-900,
+    html.dark #advancedIntelligence .text-amber-900,
+    html.dark #advancedIntelligence .text-slate-900 {
+      color: rgb(241 245 249) !important;
+    }
+    html.dark #advancedIntelligence .text-emerald-800,
+    html.dark #advancedIntelligence .text-amber-800,
+    html.dark #advancedIntelligence .text-slate-600,
+    html.dark #advancedIntelligence .text-slate-500 {
+      color: rgb(203 213 225) !important;
+    }
+    html.dark #advancedIntelligence .text-amber-700,
+    html.dark #advancedIntelligence .text-amber-600,
+    html.dark #advancedIntelligence .text-amber-500 {
+      color: rgb(254 215 170) !important;
+    }
+    html.dark #advancedIntelligence #chartInterestAmount {
+      color: rgb(254 243 199) !important;
+      opacity: 1 !important;
+      font-weight: 800 !important;
+    }
+    /* Interest legend contrast in light mode */
+    #advancedIntelligence .text-amber-600,
+    #advancedIntelligence .text-amber-700 {
+      color: rgb(180 83 9) !important;
+    }
+    #advancedIntelligence #chartInterestAmount {
+      color: rgb(146 64 14) !important;
+      opacity: 1 !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.01em;
+    }
+
+    /* Interest tile specific visibility fix */
+    #advancedIntelligence #chartInterestAmount,
+    #advancedIntelligence #chartInterestAmount * {
+      text-shadow: none !important;
+      filter: none !important;
+    }
+
+    /* Farmer Smart Suggestion + AI pie visibility in dark mode */
+    html.dark #agriSmartSuggestionCard {
+      background: linear-gradient(135deg, rgba(55, 48, 163, 0.30), rgba(30, 41, 59, 0.78)) !important;
+      border-color: rgba(129, 140, 248, 0.45) !important;
+    }
+    html.dark #agriSmartSuggestionCard .text-indigo-700 {
+      color: rgb(224 231 255) !important;
+    }
+    html.dark #agriSmartSuggestionCard .text-indigo-900 {
+      color: rgb(241 245 249) !important;
+    }
+    html.dark #agriSmartSuggestionCard #agri_ai_toggle {
+      background-color: rgba(30, 41, 59, 0.95) !important;
+      border-color: rgba(129, 140, 248, 0.45) !important;
+      color: rgb(224 231 255) !important;
+    }
+    html.dark #agriSmartSuggestionCard #agri_ai_toggle:hover {
+      background-color: rgba(55, 65, 81, 0.95) !important;
+    }
+    html.dark #agriSmartSuggestionCard #agri_ai_wrap .bg-white\/70 {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(129, 140, 248, 0.40) !important;
+    }
+
+    /* Inputs / placeholders */
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: rgb(15 23 42) !important;
+      color: rgb(226 232 240) !important;
+      border-color: rgb(51 65 85) !important;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: rgb(100 116 139) !important; }
+
+    /* Slider tweaks in dark mode */
+    html.dark input[type="range"] {
+      background: linear-gradient(to right, rgb(51 65 85), rgb(51 65 85)) !important;
+    }
+
+    /* Scrollbar in dark mode */
+    html.dark ::-webkit-scrollbar-track { background: rgb(2 6 23); }
+    html.dark ::-webkit-scrollbar-thumb { background: rgb(51 65 85); }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: rgb(71 85 105); }
+
+    /* Smart Advisor Modal */
+    html.dark .advisor-modal { background: rgb(15 23 42) !important; }
+    html.dark .advisor-backdrop { background: rgba(2, 6, 23, 0.7) !important; }
+
+    /* Theme toggle icon swap */
+    .theme-icon-sun { display: none; }
+    html.dark .theme-icon-sun { display: inline-block; }
+    html.dark .theme-icon-moon { display: none; }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: linear-gradient(to right, #e2e8f0, #e2e8f0);
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 50%;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.5);
+    }
+    input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 50%;
+      border: none;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.4);
+    }
+
+    .brand-gradient { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+
+    /* Sticky left column on desktop */
+    @media (min-width: 768px) {
+      .sticky-inputs {
+        position: sticky;
+        top: 1.5rem;
+        max-height: calc(100vh - 3rem);
+        overflow-y: auto;
+      }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Smart Advisor Modal */
+    .advisor-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .advisor-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .advisor-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 90%;
+      max-width: 640px;
+      max-height: 85vh;
+      background: white;
+      border-radius: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      z-index: 51;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+      overflow: hidden;
+    }
+    .advisor-modal.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .advisor-content {
+      max-height: calc(85vh - 80px);
+      overflow-y: auto;
+    }
+    .scheme-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .scheme-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+
+  <!-- TOP NAV -->
+  <div class="border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-[68px] items-center justify-between">
+        <div class="flex items-center">
+          <a href="/" class="flex items-center gap-2.5 group" aria-label="CrediLume home">
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-blue-700 to-blue-900 shadow-md shadow-blue-900/20 group-hover:shadow-lg group-hover:shadow-blue-900/30 transition-shadow">
+              <svg viewBox="0 0 64 64" class="h-5 w-5" aria-hidden="true">
+                <defs>
+                  <linearGradient id="clLogoNavBg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#f8fbff"/>
+                    <stop offset="1" stop-color="#dbeafe"/>
+                  </linearGradient>
+                  <linearGradient id="clLogoNavInk" x1="18" y1="16" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#1d4ed8"/>
+                    <stop offset="1" stop-color="#0f172a"/>
+                  </linearGradient>
+                </defs>
+                <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#clLogoNavBg)"/>
+                <path d="M40 18c-7.9 0-14 6.3-14 14s6.1 14 14 14c2 0 3.8-.4 5.4-1.1" fill="none" stroke="url(#clLogoNavInk)" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="33" y="34" width="3.8" height="8" rx="1.3" fill="#2563eb"/>
+                <rect x="38.5" y="30" width="3.8" height="12" rx="1.3" fill="#2563eb"/>
+                <rect x="44" y="25.5" width="3.8" height="16.5" rx="1.3" fill="#2563eb"/>
+                <circle cx="48" cy="18" r="2.1" fill="#38bdf8"/>
+              </svg>
+            </div>
+            <span class="text-lg font-bold tracking-tight text-slate-900">Credi<span class="text-blue-700">Lume</span></span>
+          </a>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <!-- Mode toggle -->
+          <div class="flex items-center rounded-xl bg-slate-100 p-1 ring-1 ring-inset ring-slate-200">
+            <button
+              id="modeStandardBtn"
+              type="button"
+              class="mode-tab-btn inline-flex h-9 w-9 items-center justify-center rounded-lg transition"
+              aria-pressed="true"
+              title="Standard Mode"
+              aria-label="Standard Mode"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+            <button
+              id="modeFarmerBtn"
+              type="button"
+              class="mode-tab-btn inline-flex h-9 w-9 items-center justify-center rounded-lg transition"
+              aria-pressed="false"
+              title="Farmer Mode / Agri-Loan"
+              aria-label="Farmer Mode / Agri-Loan"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7 8c0 2.2 1.8 4 4 4H7V8zm10 4h-4c2.2 0 4-1.8 4-4v4zm-4 9c0-2.2-1.8-4-4-4h4v4z"/>
+              </svg>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            <span class="sr-only" data-theme-label>Switch to dark mode</span>
+            <svg class="theme-icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
+            <svg class="theme-icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE HEADER (Above the Fold) -->
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <style>
+      /* Smooth mode switching */
+      .mode-stage { position: relative; }
+      .mode-panel {
+        transition: opacity .35s ease, transform .35s ease, filter .35s ease;
+        will-change: opacity, transform;
+      }
+      .mode-panel.is-inactive {
+        opacity: 0;
+        transform: translateX(-18px);
+        pointer-events: none;
+        filter: blur(1px);
+        height: 0;
+        overflow: hidden;
+      }
+      .mode-panel.is-active {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+        filter: none;
+        height: auto;
+        overflow: visible;
+      }
+      .mode-tab-btn {
+        color: rgb(71 85 105);
+      }
+      .mode-tab-btn[aria-pressed="true"]{
+        background: white;
+        color: rgb(15 23 42);
+        box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+      }
+      html.dark .mode-tab-btn[aria-pressed="true"]{
+        background: rgb(15 23 42);
+        color: rgb(226 232 240);
+        box-shadow: 0 1px 0 rgba(0,0,0,.15);
+      }
+      .advanced-insights-label {
+        color: rgb(30 64 175);
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      html.dark .advanced-insights-label {
+        color: rgb(147 197 253);
+      }
+    </style>
+
+    <div id="modeStage" class="mode-stage">
+      <!-- ========================= -->
+      <!-- STANDARD MODE (existing)  -->
+      <!-- ========================= -->
+      <section id="standardModePanel" class="mode-panel is-active">
+        <!-- HERO HEADER -->
+        <div class="mb-8 relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 p-6 sm:p-8 shadow-lg border border-slate-700">
+          <!-- Decorative Elements -->
+          <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-500/20 to-emerald-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <div class="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-blue-600/20 to-slate-500/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(56,189,248,0.14),transparent_45%),radial-gradient(circle_at_85%_90%,rgba(52,211,153,0.12),transparent_42%)]"></div>
+
+          <div class="relative z-10 grid gap-6 md:grid-cols-12 md:items-end">
+            <div class="md:col-span-8">
+              <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-cyan-100 backdrop-blur-sm">
+                <span class="inline-block h-2 w-2 rounded-full bg-emerald-300"></span>
+                Precision Lending Workspace
+              </div>
+
+              <div class="flex items-center gap-3 mb-3">
+                <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg shadow-emerald-500/30">
+                  <svg viewBox="0 0 64 64" class="h-7 w-7" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="clLogoHeroBg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#f0fdf4"/>
+                        <stop offset="1" stop-color="#d1fae5"/>
+                      </linearGradient>
+                      <linearGradient id="clLogoHeroInk" x1="18" y1="16" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#047857"/>
+                        <stop offset="1" stop-color="#064e3b"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#clLogoHeroBg)"/>
+                    <path d="M40 18c-7.9 0-14 6.3-14 14s6.1 14 14 14c2 0 3.8-.4 5.4-1.1" fill="none" stroke="url(#clLogoHeroInk)" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="33" y="34" width="3.8" height="8" rx="1.3" fill="#10b981"/>
+                    <rect x="38.5" y="30" width="3.8" height="12" rx="1.3" fill="#10b981"/>
+                    <rect x="44" y="25.5" width="3.8" height="16.5" rx="1.3" fill="#10b981"/>
+                    <circle cx="48" cy="18" r="2.1" fill="#34d399"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    Credi<span class="text-emerald-400">Lume</span>
+                  </h1>
+                  <p class="text-xs text-slate-300 font-medium tracking-wide uppercase">Smart Loan Intelligence</p>
+                </div>
+              </div>
+
+              <p class="max-w-2xl text-xl sm:text-2xl font-semibold leading-tight text-white">
+                Get EMI, affordability, and approval guidance in seconds.
+              </p>
+
+              <div class="mt-5 flex flex-wrap gap-2.5">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                  <svg class="h-3.5 w-3.5 text-cyan-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                  </svg>
+                  EMI Calculator
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                  <svg class="h-3.5 w-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                  </svg>
+                  Risk & Eligibility
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                  <svg class="h-3.5 w-3.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  What-if Scenarios
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                  <svg class="h-3.5 w-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-7 6h12a2 2 0 002-2V8a2 2 0 00-2-2h-1.5l-1.2-1.6a2 2 0 00-1.6-.8h-3.4a2 2 0 00-1.6.8L7.5 6H6a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                  Smart Eligibility Insights
+                </span>
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <div class="rounded-2xl border border-white/15 bg-white/10 p-4 shadow-lg backdrop-blur-sm">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-cyan-100">How It Works</p>
+                <div class="mt-3 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between rounded-lg bg-slate-900/35 px-3 py-2 text-slate-100">
+                    <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h10M7 16h6M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>Step 1: Enter loan + profile details</span>
+                    <span class="font-semibold text-emerald-300">Input</span>
+                  </div>
+                  <div class="flex items-center justify-between rounded-lg bg-slate-900/35 px-3 py-2 text-slate-100">
+                    <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-cyan-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l3-3 3 2 4-5"/></svg>Step 2: Calculate EMI, totals, and risk</span>
+                    <span class="font-semibold text-cyan-300">Analyze</span>
+                  </div>
+                  <div class="flex items-center justify-between rounded-lg bg-slate-900/35 px-3 py-2 text-slate-100">
+                    <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Step 3: Get smart actions to improve approval</span>
+                    <span class="font-semibold text-amber-300">Improve</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TWO-COLUMN LAYOUT -->
+        <div class="grid gap-6 md:gap-8 md:grid-cols-12">
+
+      <!-- ═══════════════════════════════════════════════════════════════════════ -->
+      <!-- LEFT COLUMN: INPUTS ONLY (Sticky) -->
+      <!-- ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="md:col-span-5 lg:col-span-4">
+        <div class="sticky-inputs rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          
+          <form id="loan-form" action="/predict" method="post" class="space-y-5">
+
+            <!-- LOAN SETUP HEADER -->
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Loan setup</h2>
+              <p class="mt-1 text-xs text-slate-500">Configure your loan parameters</p>
+            </div>
+
+            <!-- 1. LOAN AMOUNT -->
+            <div>
+              <label class="block text-xs font-medium text-slate-700" for="loan_amount">Loan amount</label>
+              <div class="mt-1 relative">
+                <span id="currency_symbol" class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500">₹</span>
+                <input
+                  id="loan_amount"
+                  type="number"
+                  name="loan_amount"
+                  placeholder="300000"
+                  inputmode="numeric"
+                  min="0"
+                  step="1"
+                  value="{{ loan_amount if loan_amount is defined else '' }}"
+                  class="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-3 text-lg font-semibold shadow-sm outline-none placeholder:font-medium placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+                  required
+                >
+              </div>
+              <!-- AMOUNT CHIPS -->
+              <div id="amount_chips" class="mt-2 flex flex-wrap gap-2">
+                <button type="button" data-amount="100000" class="chip-btn rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">₹1L</button>
+                <button type="button" data-amount="500000" class="chip-btn rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">₹5L</button>
+                <button type="button" data-amount="1000000" class="chip-btn rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">₹10L</button>
+                <button type="button" data-amount="2500000" class="chip-btn rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">₹25L</button>
+                <button type="button" data-amount="5000000" class="chip-btn rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">₹50L</button>
+              </div>
+            </div>
+
+            <!-- 2. TENURE SLIDER + INPUT -->
+            <div>
+              <label class="block text-xs font-medium text-slate-700" for="tenure_months">Tenure</label>
+              <div class="mt-2">
+                <input
+                  id="tenure_months"
+                  type="range"
+                  min="12"
+                  max="360"
+                  step="1"
+                  value="{{ loan_term if loan_term is defined and loan_term else '120' }}"
+                  class="w-full"
+                  aria-label="Tenure in months"
+                >
+                <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>1 year</span>
+                  <span class="font-medium text-slate-700" id="tenureLabel">10 years / 120 months</span>
+                  <span>30 years</span>
+                </div>
+              </div>
+              <div class="mt-2 flex gap-2">
+                <input
+                  id="tenure_typed"
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  step="1"
+                  value="10"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+                  aria-label="Tenure value"
+                >
+                <select
+                  id="tenure_unit_select"
+                  class="w-28 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-semibold shadow-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+                  aria-label="Tenure unit"
+                >
+                  <option value="years" selected>Years</option>
+                  <option value="months">Months</option>
+                </select>
+              </div>
+              <input type="hidden" name="term_unit" id="term_unit" value="months">
+              <input type="hidden" name="loan_term_value" id="loan_term_value" value="{{ loan_term if loan_term is defined and loan_term else '120' }}" required>
+              <input type="hidden" name="loan_term" id="loan_term" value="{{ loan_term if loan_term is defined else '' }}">
+            </div>
+
+            <!-- 3. INTEREST RATE SLIDER -->
+            <div>
+              <label class="block text-xs font-medium text-slate-700" for="interest_rate">Interest rate (APR)</label>
+              <div class="mt-1 flex items-center gap-3">
+                <input
+                  id="interest_rate"
+                  type="range"
+                  min="1"
+                  max="30"
+                  step="0.1"
+                  value="10"
+                  class="w-full"
+                  aria-label="Interest rate"
+                >
+                <span id="interest_rate_label" class="shrink-0 w-14 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-center text-sm font-semibold">10%</span>
+              </div>
+              <div class="mt-1 grid grid-cols-3 text-[10px] text-slate-500">
+                <div class="text-left">Low <span id="interest_low_label" class="font-medium text-slate-700">9.0%</span></div>
+                <div class="text-center">Avg <span id="interest_avg_label" class="font-medium text-slate-700">12.0%</span></div>
+                <div class="text-right">High <span id="interest_high_label" class="font-medium text-slate-700">18.0%</span></div>
+              </div>
+              <p id="interestBracketHint" class="mt-1 text-[10px] text-slate-500">Personal loan bracket: 10.0% - 24.0%</p>
+              <input type="hidden" name="interest_rate" id="interest_rate_post" value="{{ interest_rate if interest_rate is defined else '10' }}">
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 5. APPLICANT PROFILE -->
+            <div>
+              <p class="text-xs font-semibold text-slate-700 mb-3">Applicant profile</p>
+              
+              <div class="space-y-3">
+                <!-- Age and Gender Row -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="applicant_age">Age</label>
+                    <input
+                      id="applicant_age"
+                      type="number"
+                      name="applicant_age"
+                      placeholder="e.g., 30"
+                      inputmode="numeric"
+                      min="18"
+                      max="100"
+                      value="{{ applicant_age if applicant_age is defined else '' }}"
+                      class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      required
+                    >
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="applicant_gender">Gender</label>
+                    <select
+                      id="applicant_gender"
+                      name="applicant_gender"
+                      class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      required
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Age Eligibility Hint -->
+                <div id="ageEligibilityHint" class="hidden rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
+                  <p class="text-[11px] font-medium text-amber-800" id="ageHintText"></p>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="loan_type">Loan type</label>
+                  <select
+                    id="loan_type"
+                    name="loan_type"
+                    class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    required
+                  >
+                    {% set lt = (loan_type if loan_type is defined else 'personal') %}
+                    <option value="personal" {{ 'selected' if lt == 'personal' else '' }}>Personal</option>
+                    <option value="home" {{ 'selected' if lt == 'home' else '' }}>Home</option>
+                    <option value="education" {{ 'selected' if lt == 'education' else '' }}>Education</option>
+                    <option value="business" {{ 'selected' if lt == 'business' else '' }}>Business</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="applicant_profile">Profile</label>
+                  <select
+                    id="applicant_profile"
+                    name="applicant_profile"
+                    class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    required
+                  >
+                    {% set ap = (applicant_profile if applicant_profile is defined else 'salaried') %}
+                    <option value="salaried" {{ 'selected' if ap == 'salaried' else '' }}>Salaried</option>
+                    <option value="self_employed" {{ 'selected' if ap == 'self_employed' else '' }}>Self-employed</option>
+                    <option value="business_owner" {{ 'selected' if ap == 'business_owner' else '' }}>Business owner</option>
+                    <option value="student" {{ 'selected' if ap == 'student' else '' }}>Student</option>
+                  </select>
+                </div>
+
+                <div id="profileLoanHint" class="hidden rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
+                  <p id="profileLoanHintText" class="text-[11px] font-medium text-amber-800"></p>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="income_annum">Annual income</label>
+                  <div class="mt-1 relative">
+                    <span id="income_currency_symbol" class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">₹</span>
+                    <input
+                      id="income_annum"
+                      type="number"
+                      name="income_annum"
+                      placeholder="e.g., 900000"
+                      inputmode="numeric"
+                      min="0"
+                      value="{{ income_annum if income_annum is defined else '' }}"
+                      class="w-full rounded-lg border border-slate-200 bg-white pl-7 pr-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      required
+                    >
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="cibil_score">Credit score</label>
+                  <input
+                    id="cibil_score"
+                    type="number"
+                    name="cibil_score"
+                    placeholder="e.g., 720"
+                    inputmode="numeric"
+                    min="300"
+                    max="900"
+                    value="{{ cibil_score if cibil_score is defined else '' }}"
+                    class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    required
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <button
+              type="submit"
+              id="submitBtn"
+              class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 focus:outline-none focus:ring-4 focus:ring-slate-200 brand-gradient"
+            >
+              Check eligibility
+            </button>
+
+            <!-- TRUST BADGES -->
+            <div class="flex flex-wrap justify-center gap-2 text-[10px] text-slate-500">
+              <span class="rounded-full bg-slate-50 px-2 py-1 ring-1 ring-inset ring-slate-200">No data stored</span>
+              <span class="rounded-full bg-slate-50 px-2 py-1 ring-1 ring-inset ring-slate-200">Bank-standard formula</span>
+              <span class="rounded-full bg-slate-50 px-2 py-1 ring-1 ring-inset ring-slate-200">No credit check</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════ -->
+      <!-- RIGHT COLUMN: RESULTS → SAFETY → EXPLANATION → DEPTH -->
+      <!-- ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="md:col-span-7 lg:col-span-8 space-y-6">
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- LAYER 1: INSTANT SUMMARY                                         -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- 1a · EMI Summary -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="rounded-xl p-5 text-white brand-gradient">
+            <p class="text-xs font-semibold uppercase tracking-wide text-white/80">Monthly EMI</p>
+            <p class="mt-1 text-xs text-white/70">Live updates as you adjust inputs</p>
+            <p class="mt-4 w-full break-all leading-none text-4xl sm:text-5xl font-bold tracking-tight" id="monthly_payment">—</p>
+            <p class="mt-2 text-sm text-white/80" id="emiSubText">Enter loan details to calculate</p>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+              <p class="text-xs text-slate-500">Total payable</p>
+              <p class="mt-1 text-lg font-semibold text-slate-900" id="total_cost">—</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+              <p class="text-xs text-slate-500">Total interest</p>
+              <p class="mt-1 text-lg font-semibold text-amber-600" id="interest_total">—</p>
+            </div>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-500" id="interestSummaryLine">You'll see totals once inputs are valid.</p>
+          <!-- kept for JS compatibility -->
+          <span id="principal_total" class="hidden">—</span>
+          <span id="interest_pct" class="hidden">—</span>
+          <span id="emiMonthlySummary" class="hidden">—</span>
+        </div>
+
+        <!-- 1b · Loan Decision Summary -->
+        <section id="eligibilityClient" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Loan decision</h2>
+              <p class="mt-1 text-sm font-medium text-slate-900" id="eligText">Checking…</p>
+              <p class="mt-1 text-[11px] text-slate-500" id="eligSub">Explainable output. No credit check.</p>
+            </div>
+            <span id="eligBadge" class="inline-flex w-fit items-center rounded-full bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">Checking</span>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-900">Loan readiness score</p>
+              <p class="text-xs font-semibold text-slate-900" id="eligScore">—/100</p>
+            </div>
+            <div class="mt-2 h-3 w-full rounded-full bg-slate-100">
+              <div id="eligScoreBar" class="h-3 w-0 rounded-full bg-emerald-500 transition-all duration-500"></div>
+            </div>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
+            <div>
+              <p class="font-semibold uppercase tracking-wide text-slate-500">Key flags</p>
+              <ul id="eligReasons" class="mt-2 list-disc space-y-1 pl-5 text-slate-700"></ul>
+            </div>
+            <div>
+              <p class="font-semibold uppercase tracking-wide text-slate-500">Quick actions</p>
+              <ul id="eligSuggestions" class="mt-2 list-disc space-y-1 pl-5 text-slate-700"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- LAYER 2: ACTIONABLE GUIDANCE                                      -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- 2a · Can you afford this? -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold text-slate-900">Can you afford this?</p>
+            <span id="affordMeterLabel" class="rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">Add income</span>
+          </div>
+          <div class="mt-3 h-3 w-full rounded-full bg-slate-200">
+            <div id="affordMeterFill" class="h-3 w-0 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500"></div>
+          </div>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+              <p class="text-xs font-semibold text-slate-600">EMI vs your income</p>
+              <p class="mt-2 text-sm text-slate-700" id="affordabilityText">Add income to see EMI as % of monthly income.</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+              <p class="text-xs font-semibold text-slate-600">Recommended safe EMI</p>
+              <p class="mt-2 text-sm font-medium text-slate-800" id="affordSafeEmi">Add income to estimate safe EMI.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2b · What can improve your approval? -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-semibold text-slate-900">What can improve your approval?</p>
+          <p class="mt-1 text-xs text-slate-500">Top changes that could raise your approval chance</p>
+          <div class="mt-4 overflow-auto rounded-xl border border-slate-200 bg-slate-50">
+            <table class="min-w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2.5 font-medium">If you…</th>
+                  <th class="px-3 py-2.5 font-medium">Approval chance</th>
+                </tr>
+              </thead>
+              <tbody id="whatIfBody" class="divide-y divide-slate-100 bg-white">
+                <tr><td class="px-3 py-2 text-slate-500" colspan="2">Enter valid inputs to compare change options.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <button id="whatIfToggle" type="button" class="mt-3 hidden rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-100 transition">Show more scenarios</button>
+        </div>
+
+        <!-- 2c · Your Action Plan -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <p class="text-sm font-semibold text-slate-900">Your action plan</p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl bg-red-50 p-4 ring-1 ring-inset ring-red-200">
+              <p class="text-xs font-semibold text-red-900">Why this result</p>
+              <ul id="guideReasons" class="mt-2 list-disc space-y-1.5 pl-5 text-xs text-red-800"></ul>
+            </div>
+            <div class="rounded-xl bg-blue-50 p-4 ring-1 ring-inset ring-blue-200">
+              <p class="text-xs font-semibold text-blue-900">What to do next</p>
+              <ul id="guideActions" class="mt-2 list-disc space-y-1.5 pl-5 text-xs text-blue-800"></ul>
+            </div>
+          </div>
+
+          <div class="grid gap-2 sm:grid-cols-3">
+            <div class="rounded-lg bg-indigo-50 px-3 py-2.5 ring-1 ring-inset ring-indigo-100">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-500">Target DTI</p>
+              <p id="planTargetDti" class="mt-1 text-xs font-medium text-slate-800">Below 35%</p>
+            </div>
+            <div class="rounded-lg bg-indigo-50 px-3 py-2.5 ring-1 ring-inset ring-indigo-100">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-500">Target credit score</p>
+              <p id="planTargetCredit" class="mt-1 text-xs font-medium text-slate-800">700+</p>
+            </div>
+            <div class="rounded-lg bg-indigo-50 px-3 py-2.5 ring-1 ring-inset ring-indigo-100">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-500">Safe EMI max</p>
+              <p id="planSafeEmi" class="mt-1 text-xs font-medium text-slate-800">Waiting for analysis</p>
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">30 days</p>
+              <ul id="plan30Days" class="mt-2 list-disc space-y-1.5 pl-5 text-xs text-slate-700">
+                <li>Submit form to see your 30-day steps.</li>
+              </ul>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">60 days</p>
+              <ul id="plan60Days" class="mt-2 list-disc space-y-1.5 pl-5 text-xs text-slate-700">
+                <li>Submit form to see your 60-day milestones.</li>
+              </ul>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">90 days</p>
+              <ul id="plan90Days" class="mt-2 list-disc space-y-1.5 pl-5 text-xs text-slate-700">
+                <li>Submit form to see your 90-day plan.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- LAYER 3: ADVANCED INSIGHTS (collapsed)                            -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <details id="advancedIntelligence" class="rounded-2xl border border-slate-200/60 bg-gradient-to-br from-white to-slate-50/50 shadow-sm">
+          <summary class="flex cursor-pointer list-none items-center justify-between rounded-2xl px-5 py-4 text-sm font-semibold text-slate-900 hover:bg-slate-100/50 transition">
+            <div class="flex items-center gap-2">
+              <svg class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span class="advanced-insights-label">Advanced Insights & Analysis</span>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+
+          <div class="space-y-4 px-5 pb-5">
+            <p class="text-[11px] font-medium text-slate-600">📊 AI-powered analysis: confidence, factors, optimization & stress testing</p>
+
+            <div class="flex flex-wrap gap-2">
+              <span id="xaiStatus" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                Analysis pending
+              </span>
+              <span id="inputCheckBadge" class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
+                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                Input check: Waiting
+              </span>
+            </div>
+            <p id="xaiConfidenceNote" class="text-[11px] text-slate-500 italic">Approval chance & confidence scores update after analysis.</p>
+
+            <div class="rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-4 ring-1 ring-inset ring-emerald-200/60">
+              <div class="flex items-start gap-2">
+                <svg class="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <div class="flex-1">
+                  <p class="text-xs font-bold text-emerald-900">✨ Best single change</p>
+                  <p id="guideBestChange" class="mt-1.5 text-sm leading-5 text-emerald-800">Enter valid inputs to see the most impactful next move.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-gradient-to-br from-amber-50 to-amber-100/50 p-4 ring-1 ring-inset ring-amber-200/60">
+              <div class="flex items-start gap-2">
+                <svg class="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c3.314 0 6-1.343 6-3s-2.686-3-6-3-6 1.343-6 3 2.686 3 6 3z"/></svg>
+                <div class="flex-1">
+                  <p class="text-xs font-bold text-amber-900">💰 Savings opportunity</p>
+                  <p class="mt-1.5 text-sm text-amber-800" id="aiSavingsLine">Enter loan details to estimate interest savings.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-gradient-to-br from-slate-50 to-slate-100/50 p-4 ring-1 ring-inset ring-slate-200/60">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  <p class="text-xs font-bold text-slate-900">📈 Rate stress test</p>
+                </div>
+                <p class="text-xs font-bold text-red-600" id="stressLabel">+2.0%</p>
+              </div>
+              <input id="stress_rate" type="range" min="0" max="3" step="0.1" value="2" class="mt-2 w-full accent-red-500" aria-label="Stress rate">
+              <p class="mt-2 text-xs text-slate-600 font-medium" id="stressResult">Slide to see EMI impact if rates rise.</p>
+            </div>
+
+            <div class="rounded-lg bg-gradient-to-br from-slate-50 to-slate-100/50 p-4 ring-1 ring-inset ring-slate-200/60">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                </svg>
+                <p class="text-xs font-bold text-slate-900">📊 Principal vs Interest</p>
+              </div>
+              <canvas id="breakdownChart" height="92" class="mx-auto max-w-[140px]" aria-label="Breakdown chart" role="img"></canvas>
+              <div class="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+                <div class="rounded-md bg-gradient-to-br from-blue-50 to-blue-100 px-2.5 py-2 ring-1 ring-inset ring-blue-200 text-center">
+                  <p class="font-semibold text-blue-600">Principal</p>
+                  <p id="chartPrincipalAmount" class="mt-1 truncate font-bold text-blue-900">--</p>
+                </div>
+                <div class="rounded-md bg-gradient-to-br from-amber-50 to-amber-100 px-2.5 py-2 ring-1 ring-inset ring-amber-200 text-center">
+                  <p class="font-semibold text-amber-600">Interest</p>
+                  <p id="chartInterestAmount" class="mt-1 truncate font-bold text-amber-900">--</p>
+                </div>
+              </div>
+              <p class="mt-2 text-[10px] text-slate-500 text-center font-medium" id="chartHint">Enter details to see breakdown</p>
+            </div>
+
+            <div class="rounded-lg bg-gradient-to-br from-slate-50 to-slate-100/50 p-4 ring-1 ring-inset ring-slate-200/60">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p class="text-xs font-bold text-slate-900">📅 Repayment schedule</p>
+                </div>
+                <button type="button" id="toggleAmortBtn" onclick="document.getElementById('amortTableWrapper').classList.toggle('hidden'); this.textContent = this.textContent === 'Show' ? 'Hide' : 'Show';" class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-200 transition">Show</button>
+              </div>
+              <div id="amortTableWrapper" class="hidden">
+                <div class="overflow-auto max-h-64 rounded-lg border border-slate-200">
+                  <table class="min-w-full text-left text-xs">
+                    <thead class="text-slate-600 sticky top-0 bg-slate-100">
+                      <tr>
+                        <th class="px-2 py-2 font-medium">Month</th>
+                        <th class="px-2 py-2 font-medium">EMI</th>
+                        <th class="px-2 py-2 font-medium text-emerald-700">Principal</th>
+                        <th class="px-2 py-2 font-medium text-amber-700">Interest</th>
+                        <th class="px-2 py-2 font-medium">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody id="amortKeyBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                  </table>
+                </div>
+              </div>
+              <p class="mt-2 text-[10px] text-slate-500" id="amortKeyHint">First 24 months breakdown. Enter valid loan details to populate.</p>
+            </div>
+
+            <details class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+              <summary class="cursor-pointer text-xs font-medium text-slate-600 hover:text-slate-900">How is EMI calculated?</summary>
+              <div class="mt-3 rounded-lg bg-white p-3">
+                <p class="text-[11px] text-slate-600 mb-2">Standard amortized-loan formula used by banks worldwide:</p>
+                <div class="flex items-center justify-center py-2">
+                  <span class="text-sm font-semibold text-slate-800">EMI = P × </span>
+                  <span class="inline-flex flex-col items-center mx-1">
+                    <span class="text-xs text-slate-800 border-b border-slate-400 px-1">r(1+r)<sup>n</sup></span>
+                    <span class="text-xs text-slate-800 px-1">(1+r)<sup>n</sup> − 1</span>
+                  </span>
+                </div>
+                <div class="mt-2 text-[10px] text-slate-500 space-y-0.5">
+                  <p><strong>P</strong> = Principal • <strong>r</strong> = Monthly rate • <strong>n</strong> = Tenure (months)</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- kept for JS compatibility -->
+            <p id="aiAffordLine" class="hidden">—</p>
+            <ul id="aiNextSteps" class="hidden"></ul>
+          </div>
+        </details>
+
+        <!-- ELIGIBILITY PANEL (Server-rendered) -->
+        {% if prediction_text %}
+        {% set decision_classes = 'border-green-200 bg-green-50 text-green-900' if 'Approved' in prediction_text else 'border-red-200 bg-red-50 text-red-900' %}
+        {% set ring_classes = 'ring-green-200' if 'Approved' in prediction_text else 'ring-red-200' %}
+        {% set score_color = 'bg-green-600' if health_score >= 75 else ('bg-amber-400' if health_score >= 50 else 'bg-slate-400') %}
+        {% set score_label = 'Ready' if health_score >= 75 else ('Getting closer' if health_score >= 50 else 'Needs improvement') %}
+
+        <section class="rounded-2xl border p-5 shadow-sm {{ decision_classes }}">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="text-sm font-semibold">Eligibility decision</h2>
+              <p class="mt-1 text-sm font-medium">{{ prediction_text }}</p>
+            </div>
+            <span class="inline-flex w-fit items-center rounded-full bg-white/70 px-3 py-1 text-xs font-medium ring-1 ring-inset {{ ring_classes }}">
+              Explainable output
+            </span>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold">Loan readiness score</p>
+              <p class="text-xs font-semibold">{{ health_score }}/100 ({{ score_label }})</p>
+            </div>
+            <div class="mt-2 h-3 w-full rounded-full bg-white/60 ring-1 ring-inset ring-slate-200">
+              <div class="h-3 rounded-full {{ score_color }}" data-bar-width="{{ health_score }}" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-xl bg-white/70 p-4 ring-1 ring-inset ring-slate-200">
+            <p class="text-xs font-semibold">Why this result & what to do next</p>
+            <div class="mt-3 grid gap-5 sm:grid-cols-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Main reasons</p>
+                {% if reasons %}
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+                  {% for r in reasons %}
+                  <li>{{ r }}</li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="mt-2 text-sm opacity-80">No rule-based risk flags triggered.</p>
+                {% endif %}
+              </div>
+
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Best next actions</p>
+                {% if suggestions %}
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+                  {% for s in suggestions %}
+                  <li>{{ s }}</li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="mt-2 text-sm opacity-80">Looks good. Keep utilization low and pay on time.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        <script>
+          (function () {
+            try {
+              document.querySelectorAll('[data-bar-width]').forEach(function (el) {
+                const v = Number(el.getAttribute('data-bar-width') || 0);
+                el.style.width = Math.max(0, Math.min(100, v)) + '%';
+              });
+            } catch (e) {}
+          })();
+        </script>
+
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- FARMER MODE / AGRI-LOAN   -->
+      <!-- ========================= -->
+      <section id="farmerModePanel" class="mode-panel is-inactive">
+        <!-- Farmer Mode header -->
+        <div class="mb-8 relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-6 sm:p-8 shadow-lg border border-emerald-700/40">
+          <div class="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-emerald-400/20 to-lime-400/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <div class="absolute bottom-0 left-0 w-56 h-56 bg-gradient-to-tr from-lime-400/15 to-emerald-500/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
+          <div class="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-blue-700 to-blue-900 shadow-lg shadow-blue-900/30">
+                  <svg viewBox="0 0 64 64" class="h-7 w-7" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="clLogoFarmerBg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#f8fbff"/>
+                        <stop offset="1" stop-color="#dbeafe"/>
+                      </linearGradient>
+                      <linearGradient id="clLogoFarmerInk" x1="18" y1="16" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#1d4ed8"/>
+                        <stop offset="1" stop-color="#0f172a"/>
+                      </linearGradient>
+                      <linearGradient id="clLogoFarmerLeaf" x1="42" y1="14" x2="52" y2="24" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#34d399"/>
+                        <stop offset="1" stop-color="#10b981"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#clLogoFarmerBg)"/>
+                    <path d="M40 18c-7.9 0-14 6.3-14 14s6.1 14 14 14c2 0 3.8-.4 5.4-1.1" fill="none" stroke="url(#clLogoFarmerInk)" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="33" y="34" width="3.8" height="8" rx="1.3" fill="#2563eb"/>
+                    <rect x="38.5" y="30" width="3.8" height="12" rx="1.3" fill="#2563eb"/>
+                    <rect x="44" y="25.5" width="3.8" height="16.5" rx="1.3" fill="#2563eb"/>
+                    <path d="M48.5 16.5c-2.8 0-5.1 2.1-5.1 4.8 3 0 5.1-2.2 5.1-4.8z" fill="url(#clLogoFarmerLeaf)"/>
+                    <path d="M44 21.4c1.5-.1 2.7-.7 3.6-1.8" fill="none" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Farmi<span class="text-sky-300">Lume</span></h2>
+                  <p class="mt-1 text-sm text-slate-200/85 font-medium">Tailored Alternative Credit Scoring for Agriculture</p>
+                </div>
+              </div>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/15">
+                  <svg class="h-3.5 w-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 13c0 2.5 2 4.5 4.5 4.5S17 15.5 17 13V6.5C17 5.1 15.9 4 14.5 4h-5C8.1 4 7 5.1 7 6.5V13z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 17.5V20"/>
+                  </svg>
+                  Seasonal cash-flow aware
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/15">
+                  <svg class="h-3.5 w-3.5 text-lime-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.6 5.3L20 9l-4 3.9.9 5.4L12 15.8 7.1 18.3 8 12.9 4 9l5.4-.7L12 3z"/>
+                  </svg>
+                  Alternative credit signals
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/15">
+                  <svg class="h-3.5 w-3.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Demo-ready insights
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="farmerBackToStandardBtn"
+                type="button"
+                class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 hover:bg-white/15 transition"
+                title="Back to Standard Mode"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+                </svg>
+                Back to Standard
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 md:gap-8 md:grid-cols-12">
+          <!-- Left column: Farm details + Loan details + CTA -->
+          <section class="md:col-span-5 lg:col-span-4 space-y-6">
+            <!-- Farm Details Card -->
+            <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm ring-1 ring-inset ring-emerald-100/40">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Farm Details</h3>
+                  <p class="mt-1 text-xs text-slate-500">Farmer profile & production signals</p>
+                </div>
+                <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">Agri-Loan</span>
+              </div>
+
+              <form id="farmer-form" class="mt-4 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="farmer_age">Age</label>
+                    <input id="farmer_age" type="number" min="18" max="90" value="" placeholder="e.g., 36" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="farm_experience">Farming Experience (Years)</label>
+                    <input id="farm_experience" type="number" min="0" max="60" value="" placeholder="e.g., 10" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="land_size">Land Size (Acres)</label>
+                    <input id="land_size" type="number" min="0.5" max="500" step="0.5" value="" placeholder="e.g., 4" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="harvests_per_year">Harvests per Year</label>
+                    <select id="harvests_per_year" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                      <option value="" disabled selected>Select</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="crop_type">Crop Type</label>
+                    <select id="crop_type" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                      <option value="" disabled selected>Select crop</option>
+                      <option>Wheat</option>
+                      <option>Rice</option>
+                      <option>Sugarcane</option>
+                      <option>Maize</option>
+                      <option>Cotton</option>
+                      <option>Pulses</option>
+                      <option>Mustard</option>
+                      <option>Potato</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="irrigation_type">Irrigation Type</label>
+                    <select id="irrigation_type" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                      <option value="" disabled selected>Select</option>
+                      <option>Irrigated</option>
+                      <option>Rain-fed</option>
+                      <option>Drip</option>
+                      <option>Canal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="yield_per_acre">Yield per Acre (Quintals)</label>
+                    <input id="yield_per_acre" type="number" min="1" max="120" step="0.5" value="" placeholder="e.g., 18" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="market_price">Market Price per Quintal</label>
+                    <input id="market_price" type="number" min="500" max="15000" step="10" value="" placeholder="e.g., 2300" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="repayment_history">Previous Loan Repayment History</label>
+                  <select id="repayment_history" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                    <option value="" disabled selected>Select</option>
+                    <option>Good</option>
+                    <option>Average</option>
+                    <option>Poor</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="seasonal_expense">Seasonal Expense Estimate</label>
+                    <input id="seasonal_expense" type="number" min="0" max="5000000" step="1000" value="" placeholder="e.g., 80000" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="existing_debt">Existing Debt</label>
+                    <input id="existing_debt" type="number" min="0" max="50000000" step="1000" value="" placeholder="e.g., 60000" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Loan Details Card -->
+            <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm ring-1 ring-inset ring-emerald-100/40">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">Loan Details</h3>
+                <p class="mt-1 text-xs text-slate-500">Amount, tenure, and purpose</p>
+              </div>
+
+              <div class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600" for="agri_loan_amount">Loan Amount</label>
+                    <div class="mt-1 relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500">₹</span>
+                    <input id="agri_loan_amount" type="number" min="10000" max="50000000" step="1000" value="" placeholder="e.g., 250000" class="w-full rounded-lg border border-slate-200 bg-white pl-7 pr-3 py-2.5 text-sm font-semibold shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-medium text-slate-600" for="agri_interest_rate">Interest Rate (APR)</label>
+                    <span id="agri_interest_label" class="text-[11px] font-semibold text-emerald-700">10.0%</span>
+                  </div>
+                  <input id="agri_interest_rate" type="range" min="7" max="18" step="0.1" value="10" class="mt-2 w-full">
+                  <div class="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+                    <span id="agri_interest_low">7.0%</span><span id="agri_interest_avg">11.0%</span><span id="agri_interest_high">18.0%</span>
+                  </div>
+                  <p id="agri_interest_hint" class="mt-1 text-[10px] text-slate-500">Seeds bracket: 7.0% - 13.5%</p>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-medium text-slate-600" for="agri_tenure_months">Tenure (Months)</label>
+                    <span id="agri_tenure_label" class="text-[11px] font-semibold text-emerald-700">24 months</span>
+                  </div>
+                  <input id="agri_tenure_months" type="range" min="6" max="84" step="1" value="24" class="mt-2 w-full">
+                  <div class="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+                    <span>6</span><span>45</span><span>84</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600" for="agri_purpose">Purpose of Loan</label>
+                  <select id="agri_purpose" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                    <option selected>Seeds</option>
+                    <option>Fertilizer</option>
+                    <option>Irrigation</option>
+                    <option>Equipment</option>
+                    <option>Crop Protection</option>
+                    <option>Livestock</option>
+                    <option>Working Capital</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <p id="agriValidationMsg" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"></p>
+
+            <div class="flex items-center justify-between gap-3">
+              <span id="agri_input_status" class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">Input Check: 0/14 fields complete</span>
+              <button
+                id="resetAgriFormBtn"
+                type="button"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200"
+              >
+                Reset Farmer Form
+              </button>
+            </div>
+
+            <button
+              id="evaluateAgriLoanBtn"
+              type="button"
+              class="w-full rounded-2xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 focus:outline-none focus:ring-4 focus:ring-emerald-200 bg-gradient-to-r from-emerald-600 to-lime-600"
+            >
+              Evaluate Agri-Loan
+            </button>
+
+            <div class="rounded-xl bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-200">
+              <p class="text-xs font-semibold text-emerald-900">Quick guide</p>
+              <p class="mt-1 text-xs text-emerald-800">Update your farm and loan details, then click Evaluate Agri-Loan to view your latest score and guidance.</p>
+            </div>
+          </section>
+
+          <!-- Right column: Summary + Alt score + Insights -->
+          <section class="md:col-span-7 lg:col-span-8 space-y-6">
+            <!-- Main Output Card -->
+            <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-700 via-emerald-700 to-emerald-900 p-5 sm:p-6 shadow-lg text-white">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-emerald-100/80">Agri Loan Summary</p>
+                  <p class="mt-1 text-lg sm:text-xl font-bold tracking-tight">Seasonal affordability snapshot</p>
+                  <p id="agri_summary_sub" class="mt-1 text-xs text-emerald-100/80">Your seasonal cash-flow and safe limit will appear here after evaluation.</p>
+                  <p id="agri_last_evaluated" class="mt-1 text-[11px] text-emerald-100/75">Last evaluated: Not yet</p>
+                </div>
+                <span id="agri_risk_badge" class="hidden"></span>
+              </div>
+
+              <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Estimated Seasonal Income</p>
+                  <p id="agri_season_income" class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">₹—</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Estimated Annual Farm Income</p>
+                  <p id="agri_annual_income" class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">₹—</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Seasonal EMI (per harvest)</p>
+                  <p id="agri_seasonal_emi" class="mt-1 text-xl sm:text-2xl font-bold tracking-tight">₹—</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Total Repayment</p>
+                  <p id="agri_total_repay" class="mt-1 text-xl sm:text-2xl font-bold tracking-tight">₹—</p>
+                </div>
+              </div>
+
+              <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Net Disposable Income (after expenses + debt)</p>
+                  <p id="agri_net_disposable" class="mt-1 text-lg font-semibold">₹—</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-4 ring-1 ring-inset ring-white/10">
+                  <p class="text-[11px] text-emerald-100/80">Recommended Safe Loan Limit</p>
+                  <p id="agri_safe_limit" class="mt-1 text-lg font-semibold">₹—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alternative Credit Score Card -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Alternative Credit Score</h3>
+                  <p class="mt-1 text-xs text-slate-500">Personalised farm eligibility score</p>
+                </div>
+                <span id="agri_score_badge" class="hidden"></span>
+              </div>
+
+              <div class="mt-4 flex items-end justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-500">Score</p>
+                  <p id="agri_score_pct" class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">—%</p>
+                </div>
+                <p id="agri_score_msg" class="text-xs text-slate-500 max-w-xs text-right">Submit your details to view approval chance and best-fit loan guidance.</p>
+              </div>
+
+              <div class="mt-4">
+                <div class="relative h-3 w-full overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200">
+                  <div class="absolute inset-0 grid grid-cols-4">
+                    <div class="border-r border-slate-200"></div>
+                    <div class="border-r border-slate-200"></div>
+                    <div class="border-r border-slate-200"></div>
+                    <div></div>
+                  </div>
+                  <div id="agri_score_bar" class="h-3 w-0 rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-500 transition-all duration-700"></div>
+                </div>
+                <div class="mt-2 flex justify-between text-[10px] font-semibold text-slate-400">
+                  <span>GROWING</span><span>BALANCED</span><span>STRONG</span><span>VERY STRONG</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Agri-Insights Card -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">Agri-Insights</h3>
+                <p class="mt-1 text-xs text-slate-500">Crop recommendations and farm-strength insights</p>
+              </div>
+
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="rounded-xl bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-200">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Farm Stability Overview</p>
+                  <p id="agri_insight_risk" class="mt-2 text-xs text-emerald-900 leading-5">Farm stability overview will appear here after evaluation.</p>
+                </div>
+                <div class="rounded-xl bg-lime-50 p-4 ring-1 ring-inset ring-lime-200">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-lime-700">Crop Recommendation</p>
+                  <p id="agri_insight_crop" class="mt-2 text-xs text-lime-900 leading-5">Crop recommendations will appear here after evaluation.</p>
+                </div>
+                <div class="rounded-xl bg-amber-50 p-4 ring-1 ring-inset ring-amber-200">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Repayment Capacity</p>
+                  <p id="agri_insight_repay" class="mt-2 text-xs text-amber-900 leading-5">Repayment capacity insights will appear here after evaluation.</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-600">Eligibility Summary</p>
+                  <p id="agri_insight_elig" class="mt-2 text-xs text-slate-800 leading-5">Eligibility summary will appear here after evaluation.</p>
+                </div>
+              </div>
+
+              <div id="agriSmartSuggestionCard" class="mt-4 rounded-xl bg-indigo-50 p-4 ring-1 ring-inset ring-indigo-200">
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Smart Suggestion</p>
+                  <button id="agri_ai_toggle" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100" title="Show suggestion">
+                    <svg id="agri_ai_eye_open" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg id="agri_ai_eye_closed" class="hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19C5 19 1 12 1 12a21.77 21.77 0 0 1 5.06-6.94"></path>
+                      <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.76 21.76 0 0 1-2.16 3.19"></path>
+                      <path d="M1 1l22 22"></path>
+                    </svg>
+                    <span id="agri_ai_toggle_label">Show</span>
+                  </button>
+                </div>
+                <div id="agri_ai_wrap" class="hidden">
+                  <p id="agri_insight_ai" class="mt-2 text-xs text-indigo-900 leading-5">Farmer-specific suggestions will appear here after evaluation.</p>
+
+                  <div class="mt-3 rounded-lg border border-indigo-200 bg-white/70 p-3">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-indigo-700">AI Pie Insight</p>
+                    <div class="mt-2 grid items-center gap-3 sm:grid-cols-2">
+                      <div class="relative h-28 sm:h-32">
+                        <canvas id="agri_ai_pie_chart" aria-label="AI suggestion cashflow pie chart" role="img"></canvas>
+                      </div>
+                      <div class="space-y-1.5 text-[11px] text-indigo-900">
+                        <p><span class="inline-block h-2 w-2 rounded-full bg-emerald-500"></span> Income: <span id="agri_ai_pie_income" class="font-semibold">₹—</span></p>
+                        <p><span class="inline-block h-2 w-2 rounded-full bg-amber-500"></span> Outflow: <span id="agri_ai_pie_outflow" class="font-semibold">₹—</span></p>
+                        <p><span class="inline-block h-2 w-2 rounded-full bg-blue-500"></span> Balance: <span id="agri_ai_pie_balance" class="font-semibold">₹—</span></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+  <!-- AI ASSISTANT - Chat Button with Icon & Text -->
+  <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+  <button
+    id="advisorBtn"
+    onclick="openChatbot()"
+    class="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-700 px-4 py-3 shadow-lg shadow-emerald-600/20 transition hover:shadow-emerald-600/30 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+    aria-label="Open EMI Expert Chat"
+    title="Chat with EMI Expert"
+  >
+    <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3C6.477 3 2 6.582 2 11c0 1.695.522 3.305 1.497 4.643.184.345.557.852 1.383 1.72.728.846 1.26 1.334 1.38 1.516.302.418.574.834.809 1.256.001.004.002.009.002.014 0 .28-.21.515-.471.818-.26.305-.676.778-1.08 1.318-.11.145-.197.257-.256.339-.331.529-.325 1.227.459 1.852L21 21c.37-.219.679-.632.953-1.04.274-.408.49-.8.762-1.212.272-.412.486-.799.762-1.207.276-.408.583-.82.953-1.04" />
+    </svg>
+    <span class="hidden sm:inline font-semibold text-white text-sm">EMI Expert</span>
+  </button>
+
+  <!-- Chatbot Modal Backdrop -->
+  <div id="advisorBackdrop" class="advisor-backdrop" onclick="closeChatbot()"></div>
+
+  <!-- Chatbot Modal -->
+  <div id="advisorModal" class="advisor-modal" role="dialog" aria-modal="true" aria-labelledby="advisorTitle" style="display: flex; flex-direction: column;">
+    <!-- Header -->
+    <div class="sticky top-0 z-10 bg-gradient-to-r from-slate-800 to-slate-900 px-5 py-4 text-white">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="advisorTitle" class="text-lg font-bold">EMI & Loan Expert</h2>
+            <p class="text-xs text-white/80 flex items-center gap-1">
+              <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              AI Assistant
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearChat()" class="rounded-lg p-2 hover:bg-white/20 transition" aria-label="Clear chat" title="Clear chat">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+          <button onclick="closeChatbot()" class="rounded-lg p-2 hover:bg-white/20 transition" aria-label="Close">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height: 300px; max-height: 400px;">
+      <!-- Welcome Message -->
+      <div class="flex gap-3">
+        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+          <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <div class="bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3 text-sm text-slate-700">
+            <p class="font-medium text-slate-900">Hi! I'm your EMI & Loan Expert 🎯</p>
+            <p class="mt-2">I specialize in:</p>
+            <ul class="mt-2 space-y-1.5 text-xs list-disc list-inside">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>EMI Calculations</strong> - How EMI works, formulas explained</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>Interest Savings</strong> - Strategies to pay less interest</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>Tenure Planning</strong> - Short vs long term trade-offs</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>Prepayment Tips</strong> - When & how to prepay smartly</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>Affordability</strong> - How much loan can you afford?</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">•</span> <span><strong>Loan Comparison</strong> - Fixed vs floating, bank selection</span></li>
+            </ul>
+            <p class="mt-3 text-xs text-slate-500 italic">💡 Tip: I can see your calculator inputs and give personalized advice!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Suggestions - Two Rows -->
+    <div id="quickSuggestions" class="px-4 pb-2 space-y-2">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="sendQuickMessage('Explain how EMI is calculated with an example')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full transition border border-blue-200">
+          📊 How is EMI calculated?
+        </button>
+        <button onclick="sendQuickMessage('How can I reduce my total interest payment?')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full transition border border-emerald-200">
+          💰 Reduce my interest
+        </button>
+        <button onclick="sendQuickMessage('Should I choose a shorter or longer loan tenure?')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full transition border border-amber-200">
+          ⏱️ Short vs long tenure?
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="sendQuickMessage('When should I prepay my loan? Is it worth it?')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-700 px-3 py-1.5 rounded-full transition border border-teal-200">
+          🎯 Prepayment strategy
+        </button>
+        <button onclick="sendQuickMessage('How much loan can I afford based on my income?')" class="text-xs bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full transition border border-slate-300">
+          💵 What can I afford?
+        </button>
+        <button onclick="sendQuickMessage('Fixed vs floating interest rate - which is better?')" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 px-3 py-1.5 rounded-full transition border border-sky-200">
+          📉 Fixed vs floating?
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="sendQuickMessage('How does credit score affect my loan interest rate?')" class="text-xs bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full transition border border-slate-300">
+          📈 Credit score impact
+        </button>
+        <button onclick="sendQuickMessage('Am I eligible for this loan based on my age?')" class="text-xs bg-orange-50 hover:bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full transition border border-orange-200">
+          👤 Check age eligibility
+        </button>
+        <button onclick="sendQuickMessage('Analyze my current loan - is it a good deal?')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full transition border border-blue-200">
+          🔍 Analyze my loan
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="border-t border-slate-200 bg-white px-4 py-3">
+      <form onsubmit="sendMessage(event)" class="flex gap-2">
+        <input
+          type="text"
+          id="chatInput"
+          placeholder="Ask about EMI, prepayment, tenure, interest savings..."
+          class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition"
+          autocomplete="off"
+        />
+        <button
+          type="submit"
+          id="sendBtn"
+          class="rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 px-4 py-2.5 text-white hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+          </svg>
+        </button>
+      </form>
+      <p class="mt-2 text-[10px] text-slate-400 text-center">Responses are generated from your inputs for planning support only and should be verified with your lender before making final borrowing decisions.</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='calculator.js') }}?v=20260316"></script>
+  <script src="{{ url_for('static', filename='farmer.js') }}?v=20260318"></script>
+  
+  <!-- Chatbot JavaScript -->
+  <script>
+    // Chat state
+    let chatHistory = [];
+    let isTyping = false;
+
+    function openChatbot() {
+      document.getElementById('advisorBackdrop').classList.add('active');
+      document.getElementById('advisorModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('chatInput').focus();
+    }
+
+    function closeChatbot() {
+      document.getElementById('advisorBackdrop').classList.remove('active');
+      document.getElementById('advisorModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeChatbot();
+    });
+
+    function clearChat() {
+      chatHistory = [];
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = `
+        <div class="flex gap-3">
+          <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
+            <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <div class="bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3 text-sm text-slate-700">
+              <p class="font-medium text-slate-900">Chat cleared! How can I help you? 👋</p>
+              <p class="mt-2 text-xs text-slate-500">Ask me anything about loans and finances!</p>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('quickSuggestions').classList.remove('hidden');
+    }
+
+    function sendQuickMessage(message) {
+      document.getElementById('chatInput').value = message;
+      sendMessage(new Event('submit'));
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      
+      if (!message || isTyping) return;
+      
+      // Hide quick suggestions after first message
+      document.getElementById('quickSuggestions').classList.add('hidden');
+      
+      // Add user message to chat
+      addMessage(message, 'user');
+      input.value = '';
+      
+      // Add to history
+      chatHistory.push({ role: 'user', content: message });
+      
+      // Show typing indicator
+      showTyping();
+
+      const farmerPanel = document.getElementById('farmerModePanel');
+      const isFarmerMode = !!(farmerPanel && farmerPanel.classList.contains('is-active'));
+
+      let context;
+      if (isFarmerMode) {
+        const landSize = parseFloat(document.getElementById('land_size')?.value) || 0;
+        const yieldPerAcre = parseFloat(document.getElementById('yield_per_acre')?.value) || 0;
+        const marketPrice = parseFloat(document.getElementById('market_price')?.value) || 0;
+        const harvestsPerYear = parseFloat(document.getElementById('harvests_per_year')?.value) || 1;
+        const seasonalIncome = landSize * yieldPerAcre * marketPrice;
+        const annualIncome = seasonalIncome * harvestsPerYear;
+
+        context = {
+          mode: 'farmer',
+          loan_amount: parseFloat(document.getElementById('agri_loan_amount')?.value) || 0,
+          tenure_months: parseInt(document.getElementById('agri_tenure_months')?.value) || 24,
+          interest_rate: parseFloat(document.getElementById('agri_interest_rate')?.value) || 10,
+          income: annualIncome,
+          annual_income: annualIncome,
+          seasonal_income: seasonalIncome,
+          credit_score: 700,
+          loan_type: 'agri',
+          age: parseInt(document.getElementById('farmer_age')?.value) || 0,
+          crop_type: document.getElementById('crop_type')?.value || '',
+          irrigation_type: document.getElementById('irrigation_type')?.value || '',
+          repayment_history: document.getElementById('repayment_history')?.value || '',
+          district: document.getElementById('district')?.value || '',
+          purpose: document.getElementById('agri_purpose')?.value || '',
+        };
+      } else {
+        context = {
+          mode: 'standard',
+          loan_amount: parseFloat(document.getElementById('loan_amount')?.value) || 0,
+          tenure_months: parseInt(document.getElementById('tenure_months')?.value) || 120,
+          interest_rate: parseFloat(document.getElementById('interest_rate')?.value) || 10,
+          income: parseFloat(document.getElementById('income_annum')?.value) || 0,
+          credit_score: parseFloat(document.getElementById('cibil_score')?.value) || 700,
+          currency: 'INR',
+          loan_type: document.getElementById('loan_type')?.value || 'personal',
+          age: parseInt(document.getElementById('applicant_age')?.value) || 0,
+          gender: document.getElementById('applicant_gender')?.value || 'not specified'
+        };
+      }
+      
+      // Send to backend
+      fetch('/chat_advisor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: message,
+          history: chatHistory.slice(-10), // Last 10 messages for context
+          context
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        hideTyping();
+        
+        if (data.ok) {
+          addMessage(data.response, 'assistant');
+          chatHistory.push({ role: 'assistant', content: data.response });
+        } else {
+          const serverMessage = (data && data.error) ? data.error : 'Sorry, I encountered an error. Please try again.';
+          addMessage(serverMessage, 'assistant', true);
+        }
+      })
+      .catch(err => {
+        hideTyping();
+        addMessage('Network error. Please check your connection and try again.', 'assistant', true);
+      });
+    }
+
+    function addMessage(content, role, isError = false) {
+      const container = document.getElementById('chatMessages');
+      
+      if (role === 'user') {
+        container.innerHTML += `
+          <div class="flex gap-3 justify-end">
+            <div class="flex-1 max-w-[80%]">
+              <div class="bg-gradient-to-r from-blue-700 to-blue-800 rounded-2xl rounded-tr-md px-4 py-3 text-sm text-white ml-auto">
+                ${escapeHtml(content)}
+              </div>
+            </div>
+            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center">
+              <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </div>
+          </div>
+        `;
+      } else {
+        const bgClass = isError ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-700';
+        container.innerHTML += `
+          <div class="flex gap-3">
+            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+              <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+            </div>
+            <div class="flex-1 max-w-[85%]">
+              <div class="${bgClass} rounded-2xl rounded-tl-md px-4 py-3 text-sm">
+                ${formatResponse(content)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      // Scroll to bottom
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+      isTyping = true;
+      document.getElementById('sendBtn').disabled = true;
+      
+      const container = document.getElementById('chatMessages');
+      container.innerHTML += `
+        <div id="typingIndicator" class="flex gap-3">
+          <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+            <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <div class="bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3 text-sm text-slate-500">
+              <div class="flex items-center gap-1">
+                <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+      isTyping = false;
+      document.getElementById('sendBtn').disabled = false;
+      const indicator = document.getElementById('typingIndicator');
+      if (indicator) indicator.remove();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatResponse(text) {
+      // Convert markdown-like formatting to HTML
+      let html = escapeHtml(text);
+      
+      // Bold text
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-900">$1</strong>');
+      
+      // Bullet points - improved styling
+      html = html.replace(/^[•\-]\s*(.+)$/gm, '<li class="flex items-start gap-2"><span class="text-emerald-600 flex-shrink-0 mt-1">•</span><span>$1</span></li>');
+      html = html.replace(/(<li.*<\/li>\n?)+/g, '<ul class="space-y-2 my-2 pl-2">$&</ul>');
+      
+      // Numbered lists - improved styling
+      html = html.replace(/^\d+\.\s*(.+)$/gm, '<li class="flex items-start gap-2"><span class="text-emerald-600 font-semibold flex-shrink-0">$&</span></li>');
+      html = html.replace(/^(\d+\.).*?(?=^\d+\.|$)/gm, (match) => {
+        const num = match.match(/^\d+/)[0];
+        const text = match.replace(/^\d+\.\s*/, '').trim();
+        return `<li class="flex items-start gap-2"><span class="text-emerald-600 font-semibold flex-shrink-0">${num}.</span><span>${text}</span></li>`;
+      });
+      
+      // Line breaks (but preserve within lists)
+      html = html.replace(/\n(?!<li|<\/ul|<ul)/g, '<br>');
+      
+      return html;
+    }
+
+    // Legacy function aliases for compatibility
+    function openSmartAdvisor() { openChatbot(); }
+    function closeSmartAdvisor() { closeChatbot(); }
+  </script>
+
+  <!-- FOOTER DISCLAIMER -->
+  <footer class="mt-12 border-t border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Compact Disclaimer -->
+      <div class="flex items-start gap-2 text-xs text-slate-500 bg-white rounded-lg p-3 border border-slate-200">
+        <svg class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <p>
+          <strong class="text-slate-600">Disclaimer:</strong> CrediLume/FarmiLume provides indicative calculations and guidance based on the data entered. Results are estimates and may differ from final lender assessment, eligibility, interest rates, fees, and terms. Please validate all numbers with your bank/NBFC and review official sanction documents before accepting any loan offer.
+        </p>
+      </div>
+      
+      <!-- Copyright -->
+      <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+        <p>© 2026 CrediLume/FarmiLume</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

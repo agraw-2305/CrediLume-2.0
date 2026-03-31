@@ -1,0 +1,16 @@
+loan_amount,applicant_age,applicant_gender,loan_type,applicant_profile,income_annum,cibil_score,tenure_months,description
+750000,32,male,personal,salaried,1500000,750,120,High-likelihood approval - stable salaried professional
+500000,35,female,home,self_employed,800000,680,180,Medium probability - self-employed with good income
+1200000,28,male,business,business_owner,400000,580,84,High-risk - very high debt-to-income ratio
+300000,23,female,education,student,0,650,120,Very low - student with no income
+200000,58,male,personal,salaried,2000000,800,120,Very high - senior professional with excellent credit
+600000,40,female,home,salaried,1200000,720,240,High approval - home loan with stable income
+400000,29,male,personal,self_employed,600000,650,120,Medium-low - self-employed with moderate DTI
+900000,45,male,business,business_owner,1500000,700,360,Medium-high - business owner with strong income
+250000,25,female,education,student,100000,600,60,Very low - student with part-time income
+350000,50,female,personal,salaried,1000000,780,120,Very high - mature professional with excellent profile
+500000,31,male,personal,salaried,900000,650,120,Medium - healthy DTI but moderate credit score
+1000000,42,female,home,self_employed,1200000,720,240,Medium-high - self-employed seeking home loan
+250000,26,male,education,student,200000,620,84,Low - recent graduate with modest income
+800000,38,male,business,business_owner,2000000,750,180,High - strong income but business profile risk
+600000,55,female,personal,salaried,800000,670,120,Medium - near-retirement with moderate credit score
